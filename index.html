@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>English Trainer</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:#eef2f7; color:#1c2333; min-height:100vh; }
+  #app { max-width:480px; margin:0 auto; padding:16px; padding-bottom:90px; }
+  .screen { display:none; animation:fade .25s ease; }
+  .screen.active { display:block; }
+  @keyframes fade { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;} }
+
+  .top { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+  .top h1 { font-size:22px; flex:1; }
+  .back { background:#fff; border:1px solid #d7dfeb; border-radius:12px; padding:8px 14px; font-size:18px; cursor:pointer; }
+
+  .hero { background:linear-gradient(135deg,#1f4e8c,#3f6fe0); color:#fff; border-radius:20px; padding:24px 20px; margin-bottom:20px; }
+  .hero h2 { font-size:26px; margin-bottom:6px; }
+  .hero p { opacity:.9; font-size:15px; }
+
+  .topic-btn { display:flex; align-items:center; gap:14px; background:#fff; border:none; border-radius:18px;
+    padding:18px; margin-bottom:12px; cursor:pointer; width:100%; text-align:left;
+    box-shadow:0 2px 8px rgba(31,78,140,.08); transition:transform .15s; }
+  .topic-btn:active { transform:scale(.97); }
+  .topic-btn .ic { font-size:36px; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .topic-btn .tt { font-size:18px; font-weight:700; }
+  .topic-btn .ts { font-size:13px; color:#7b8698; margin-top:3px; }
+
+  .char-card { border-radius:20px; padding:20px; color:#fff; margin-bottom:16px; }
+  .char-card .face { font-size:44px; }
+  .char-card h2 { margin:6px 0 4px; font-size:22px; }
+  .char-card p { opacity:.95; font-size:15px; }
+
+  .card { background:#fff; border-radius:18px; padding:18px; margin-bottom:12px; box-shadow:0 2px 8px rgba(31,78,140,.08); }
+  .rule-title { font-weight:700; font-size:16px; margin-bottom:6px; }
+  .rule-text { font-size:14px; line-height:1.5; color:#3d4a5c; }
+
+  .btn { display:block; width:100%; border:none; border-radius:14px; padding:15px; font-size:16px; font-weight:600;
+    cursor:pointer; margin-bottom:10px; color:#fff; transition:transform .12s; }
+  .btn:active { transform:scale(.98); }
+  .btn.primary { background:#1f4e8c; }
+  .btn.ghost { background:#fff; color:#1f4e8c; border:1.5px solid #1f4e8c; }
+
+  .flash { background:#fff; border-radius:20px; padding:28px 20px; text-align:center; box-shadow:0 2px 10px rgba(31,78,140,.10); }
+  .flash .en { font-size:30px; font-weight:800; }
+  .flash .tr { color:#7b8698; font-size:16px; margin-top:2px; }
+  .flash .ru { font-size:20px; margin-top:10px; }
+  .flash .ex { margin-top:12px; font-size:14px; color:#5b6b80; font-style:italic; line-height:1.45; }
+  .navrow { display:flex; gap:10px; margin-top:14px; }
+  .navrow button { flex:1; border:none; border-radius:12px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; }
+  .navbtn { background:#eef2f7; color:#1f4e8c; }
+  .navbtn.flip { background:#1f4e8c; color:#fff; }
+  .count { text-align:center; color:#7b8698; font-size:13px; margin-top:10px; }
+
+  .qword { text-align:center; margin-bottom:6px; }
+  .qword .en { font-size:28px; font-weight:800; }
+  .qword .tr { color:#7b8698; font-size:15px; }
+  .opt { display:block; width:100%; background:#fff; border:2px solid #d7dfeb; border-radius:14px;
+    padding:14px; font-size:16px; margin-bottom:10px; cursor:pointer; transition:.15s; }
+  .opt.correct { border-color:#2fa36b; background:#e8f7ef; }
+  .opt.wrong { border-color:#e05252; background:#fdeaea; }
+  .opt:disabled { cursor:default; }
+  .qbar { height:8px; background:#d7dfeb; border-radius:4px; margin:6px 0 18px; overflow:hidden; }
+  .qbar div { height:100%; background:#1f4e8c; border-radius:4px; transition:width .3s; }
+
+  .result { text-align:center; padding:30px 10px; }
+  .result .big { font-size:56px; }
+  .result h2 { margin:10px 0 6px; }
+  .result p { color:#5b6b80; margin-bottom:18px; }
+
+  .bar-row { margin-bottom:16px; }
+  .bar-row .lbl { display:flex; justify-content:space-between; font-size:14px; margin-bottom:6px; }
+  .bar { height:12px; background:#d7dfeb; border-radius:6px; overflow:hidden; }
+  .bar div { height:100%; border-radius:6px; transition:width .5s; }
+  .badge { font-size:34px; margin:0 8px; text-align:center; }
+  .badges { display:flex; justify-content:center; margin:16px 0; }
+  .badge small { display:block; font-size:11px; color:#7b8698; }
+  .reset { text-align:center; margin-top:8px; }
+  .reset button { background:none; border:none; color:#e05252; font-size:13px; cursor:pointer; }
+
+  .bottom { position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto; background:#fff;
+    display:flex; border-top:1px solid #d7dfeb; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  .bottom button { flex:1; background:none; border:none; font-size:12px; color:#7b8698; padding:8px 2px; cursor:pointer; }
+  .bottom button span { display:block; font-size:22px; }
+  .bottom button.on { color:#1f4e8c; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <section id="home" class="screen active">
+    <div class="hero">
+      <h2>English Trainer 🇬🇧</h2>
+      <p>Тренажёр английских слов. Выбери тему — с тобой будет личный персонаж-помощник!</p>
+    </div>
+    <div id="topicList"></div>
+  </section>
+
+  <!-- ЭКРАН ТЕМЫ: ПЕРСОНАЖ + ПРАВИЛА -->
+  <section id="topic" class="screen">
+    <div class="top"><button class="back" onclick="show('home')">←</button><h1></h1></div>
+    <div class="char-card" id="charCard"></div>
+    <div id="rulesBox"></div>
+    <div style="margin-top:14px">
+      <button class="btn primary" onclick="show('cards')">📖 Учить слова</button>
+      <button class="btn ghost" onclick="startQuiz()">✏️ Пройти тест</button>
+    </div>
+  </section>
+
+  <!-- КАРТОЧКИ -->
+  <section id="cards" class="screen">
+    <div class="top"><button class="back" onclick="show('topic')">←</button><h1>Карточки</h1></div>
+    <div class="flash" id="flash"></div>
+    <div class="navrow">
+      <button class="navbtn" onclick="moveCard(-1)">← Назад</button>
+      <button class="navbtn" onclick="moveCard(1)">Далее →</button>
+    </div>
+    <div class="count" id="cardCount"></div>
+  </section>
+
+  <!-- ТЕСТ -->
+  <section id="quiz" class="screen">
+    <div class="top"><button class="back" onclick="show('topic')">←</button><h1>Тест</h1></div>
+    <div class="qbar"><div id="qbarFill" style="width:0%"></div></div>
+    <div id="quizBody"></div>
+  </section>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <section id="result" class="screen">
+    <div class="top"><button class="back" onclick="show('progress')">←</button><h1>Результат</h1></div>
+    <div class="result" id="resultBody"></div>
+  </section>
+
+  <!-- ПРОГРЕСС -->
+  <section id="progress" class="screen">
+    <div class="top"><button class="back" onclick="show('home')">←</button><h1>Мой прогресс</h1></div>
+    <div class="card"><div class="badges" id="badgesBox"></div></div>
+    <div id="barsBox"></div>
+    <div class="reset"><button onclick="resetProgress()">Сбросить прогресс</button></div>
+  </section>
+
+</div>
+
+<!-- НИЖНЕЕ МЕНЮ -->
+<nav class="bottom">
+  <button id="tab-home" class="on" onclick="show('home')"><span>🏠</span>Главная</button>
+  <button id="tab-progress" onclick="show('progress')"><span>📊</span>Прогресс</button>
+</nav>
+
+<script>
+const DATA = [{"name": "Школа", "emoji": "🦉", "char": "Профессор Сова", "color": "#3f6fe0", "intro": "Привет! Я Профессор Сова — буду учить тебя школьным словам. Надевай «умные» очки и поехали!", "rules": [{"title": "Present Simple", "text": "Когда говоришь, ЧТО ты делаешь обычно (каждый день), глагол — в простой форме: <b>I go to school</b> — «Я хожу в школу». А если речь о ком-то одном (he, she, it) — добавляем <b>-s</b>: <b>She goes to school</b>."}, {"title": "Типичная ошибка", "text": "«He go to school» — неверно! Правильно: <b>He goes to school</b>. Проверяй после he/she/it окончание -s."}], "words": [{"en": "school", "tr": "ˈskuːl", "ru": "школа", "ex_en": "I go to school by bus.", "ex_ru": "Я еду в школу на автобусе."}, {"en": "teacher", "tr": "ˈtiːtʃə", "ru": "учитель", "ex_en": "Our teacher is very kind.", "ex_ru": "Наш учитель очень добрый."}, {"en": "lesson", "tr": "ˈlesn", "ru": "урок", "ex_en": "The first lesson starts at 8 a.m.", "ex_ru": "Первый урок начинается в 8 утра."}, {"en": "homework", "tr": "ˈhəʊmwɜːk", "ru": "домашнее задание", "ex_en": "I do my homework every day.", "ex_ru": "Я делаю домашнее задание каждый день."}, {"en": "notebook", "tr": "ˈnəʊtbʊk", "ru": "тетрадь", "ex_en": "Write it down in your notebook.", "ex_ru": "Запиши это в свою тетрадь."}, {"en": "pen", "tr": "pen", "ru": "ручка", "ex_en": "Can I borrow your pen?", "ex_ru": "Можно взять твою ручку?"}, {"en": "ruler", "tr": "ˈruːlə", "ru": "линейка", "ex_en": "I need a ruler for this task.", "ex_ru": "Мне нужна линейка для этого задания."}, {"en": "timetable", "tr": "ˈtaɪmteɪbl", "ru": "расписание", "ex_en": "Look at the timetable.", "ex_ru": "Посмотри на расписание."}, {"en": "break", "tr": "breɪk", "ru": "перемена", "ex_en": "We have a break at 12 o'clock.", "ex_ru": "У нас перемена в 12 часов."}, {"en": "classmate", "tr": "ˈklɑːsmeɪt", "ru": "одноклассник", "ex_en": "My classmate helped me with maths.", "ex_ru": "Мой одноклассник помог мне с математикой."}, {"en": "subject", "tr": "ˈsʌbdʒɪkt", "ru": "предмет", "ex_en": "English is my favourite subject.", "ex_ru": "Английский"}, {"en": "blackboard", "tr": "ˈblækbɔːd", "ru": "доска", "ex_en": "The teacher writes on the blackboard.", "ex_ru": "Учитель пишет на доске."}, {"en": "mark", "tr": "mɑːk", "ru": "оценка", "ex_en": "I got a good mark today.", "ex_ru": "Я получил сегодня хорошую оценку."}, {"en": "library", "tr": "ˈlaɪbrəri", "ru": "библиотека", "ex_en": "We read books in the library.", "ex_ru": "Мы читаем книги в библиотеке."}, {"en": "desk", "tr": "desk", "ru": "парта", "ex_en": "There is a lamp on my desk.", "ex_ru": "На моей парте стоит лампа."}]}, {"name": "Еда", "emoji": "🍰", "char": "Шеф Маффи", "color": "#e07a3f", "intro": "Bonjour! Я Шеф Маффи, буду подавать тебе слова о еде — свежие, тёплые и прямо из печи!", "rules": [{"title": "much / many", "text": "Со словами, которые нельзя посчитать (sugar, water), используем <b>much</b>: much sugar. Со счётными (apples, books) — <b>many</b>: many apples."}, {"title": "Типичная ошибка", "text": "«Many sugar» — неверно! Правильно: <b>much sugar</b>. Спроси себя: можно это посчитать поштучно? Нет — значит much."}], "words": [{"en": "apple", "tr": "ˈæpl", "ru": "яблоко", "ex_en": "An apple a day keeps the doctor away.", "ex_ru": "Одно яблоко в день"}, {"en": "bread", "tr": "bred", "ru": "хлеб", "ex_en": "We buy fresh bread every morning.", "ex_ru": "Мы покупаем свежий хлеб каждое утро."}, {"en": "cheese", "tr": "tʃiːz", "ru": "сыр", "ex_en": "I like cheese sandwiches.", "ex_ru": "Я люблю бутерброды с сыром."}, {"en": "vegetable", "tr": "ˈvedʒtəbl", "ru": "овощ", "ex_en": "Eat more vegetables!", "ex_ru": "Ешь больше овощей!"}, {"en": "fruit", "tr": "fruːt", "ru": "фрукт", "ex_en": "Fruit is good for your health.", "ex_ru": "Фрукты полезны для здоровья."}, {"en": "breakfast", "tr": "ˈbrekfəst", "ru": "завтрак", "ex_en": "I have breakfast at 7 a.m.", "ex_ru": "Я завтракаю в 7 утра."}, {"en": "lunch", "tr": "lʌntʃ", "ru": "обед", "ex_en": "Lunch is my favourite meal.", "ex_ru": "Обед"}, {"en": "dinner", "tr": "ˈdɪnə", "ru": "ужин", "ex_en": "Our family has dinner together.", "ex_ru": "Наша семья ужинает вместе."}, {"en": "soup", "tr": "suːp", "ru": "суп", "ex_en": "This soup is very tasty.", "ex_ru": "Этот суп очень вкусный."}, {"en": "sugar", "tr": "ˈʃʊɡə", "ru": "сахар", "ex_en": "Two spoons of sugar, please.", "ex_ru": "Две ложки сахара, пожалуйста."}, {"en": "delicious", "tr": "dɪˈlɪʃəs", "ru": "очень вкусный", "ex_en": "The cake was delicious!", "ex_ru": "Торт был очень вкусный!"}, {"en": "hungry", "tr": "ˈhʌŋɡri", "ru": "голодный", "ex_en": "I am hungry after school.", "ex_ru": "Я голодный после школы."}, {"en": "recipe", "tr": "ˈresəpi", "ru": "рецепт", "ex_en": "Do you know this recipe?", "ex_ru": "Ты знаешь этот рецепт?"}, {"en": "water", "tr": "ˈwɔːtə", "ru": "вода", "ex_en": "Drink water every day.", "ex_ru": "Пей воду каждый день."}, {"en": "snack", "tr": "snæk", "ru": "перекус", "ex_en": "An apple is a healthy snack.", "ex_ru": "Яблоко"}]}, {"name": "Свободное время", "emoji": "🎸", "char": "DJ Бит", "color": "#7c3fed", "intro": "Йоу! Я DJ Бит — включаю тему про свободное время. Хобби — это тоже искусство!", "rules": [{"title": "like + -ing", "text": "После like глагол любит форму с <b>-ing</b>: <b>I like swimming</b>, <b>I like dancing</b>. Форма to тоже возможна (I like to swim), но -ing звучит естественнее."}, {"title": "Типичная ошибка", "text": "«I like swim» — неверно! Правильно: <b>I like swimming</b> или <b>I like to swim</b>."}], "words": [{"en": "hobby", "tr": "ˈhɒbi", "ru": "хобби", "ex_en": "What is your hobby?", "ex_ru": "Какое у тебя хобби?"}, {"en": "free time", "tr": "friː taɪm", "ru": "свободное время", "ex_en": "I read books in my free time.", "ex_ru": "В свободное время я читаю книги."}, {"en": "to draw", "tr": "tuː drɔː", "ru": "рисовать", "ex_en": "She likes to draw animals.", "ex_ru": "Она любит рисовать животных."}, {"en": "to swim", "tr": "tuː swɪm", "ru": "плавать", "ex_en": "We swim in the pool on Sundays.", "ex_ru": "Мы плаваем в бассейне по воскресеньям."}, {"en": "to ride a bike", "tr": "tuː raɪd ə baɪk", "ru": "кататься на велосипеде", "ex_en": "I ride a bike after school.", "ex_ru": "Я катаюсь на велосипеде после школы."}, {"en": "to play chess", "tr": "tuː pleɪ tʃes", "ru": "играть в шахматы", "ex_en": "My brother plays chess well.", "ex_ru": "Мой брат хорошо играет в шахматы."}, {"en": "music", "tr": "ˈmjuːzɪk", "ru": "музыка", "ex_en": "I listen to music every day.", "ex_ru": "Я слушаю музыку каждый день."}, {"en": "guitar", "tr": "ɡɪˈtɑː", "ru": "гитара", "ex_en": "He plays the guitar.", "ex_ru": "Он играет на гитаре."}, {"en": "to dance", "tr": "tuː dɑːns", "ru": "танцевать", "ex_en": "They dance very well.", "ex_ru": "Они очень хорошо танцуют."}, {"en": "to collect", "tr": "tuː kəˈlekt", "ru": "коллекционировать", "ex_en": "I collect stamps.", "ex_ru": "Я коллекционирую марки."}, {"en": "favourite", "tr": "ˈfeɪvərɪt", "ru": "любимый", "ex_en": "Reading is my favourite hobby.", "ex_ru": "Чтение"}, {"en": "interesting", "tr": "ˈɪntrəstɪŋ", "ru": "интересный", "ex_en": "This film is interesting.", "ex_ru": "Этот фильм интересный."}, {"en": "to join", "tr": "tuː dʒɔɪn", "ru": "присоединяться", "ex_en": "Join our art club!", "ex_ru": "Присоединяйся к нашему клубу рисования!"}, {"en": "team", "tr": "tiːm", "ru": "команда", "ex_en": "I play football in a team.", "ex_ru": "Я играю в футбол в команде."}, {"en": "weekend", "tr": "ˌwiːkˈend", "ru": "выходные", "ex_en": "At the weekend I visit my grandma.", "ex_ru": "На выходных я навещаю бабушку."}]}];
+const KEY = 'etrainer_progress_v1';
+let curTopic = 0, cardIdx = 0, quiz = null, qIdx = 0;
+
+function store() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { return {}; } }
+function saveProgress(topic, score) {
+  const p = store();
+  if (!p[topic] || score > p[topic]) { p[topic] = score; }
+  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch(e) {}
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('tab-home').classList.toggle('on', id === 'home' || ['topic','cards','quiz','result'].includes(id));
+  document.getElementById('tab-progress').classList.toggle('on', id === 'progress');
+  if (id === 'home') renderHome();
+  if (id === 'progress') renderProgress();
+  window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  const box = document.getElementById('topicList');
+  box.innerHTML = '';
+  DATA.forEach((t, i) => {
+    const best = (store()[t.name] ?? null);
+    const b = document.createElement('button');
+    b.className = 'topic-btn';
+    b.innerHTML = '<div class="ic" style="background:' + t.color + '22">' + t.emoji + '</div>' +
+      '<div><div class="tt">' + t.name + '</div>' +
+      '<div class="ts">' + t.char + ' · ' + t.words.length + ' слов' + (best !== null ? ' · лучший тест: ' + best + '/10' : '') + '</div></div>';
+    b.onclick = () => openTopic(i);
+    box.appendChild(b);
+  });
+}
+
+function openTopic(i) {
+  curTopic = i;
+  const t = DATA[i];
+  document.querySelector('#topic h1').textContent = t.name;
+  const cc = document.getElementById('charCard');
+  cc.style.background = 'linear-gradient(135deg,' + t.color + ',' + t.color + 'cc)';
+  cc.innerHTML = '<div class="face">' + t.emoji + '</div><h2>' + t.char + '</h2><p>' + t.intro + '</p>';
+  document.getElementById('rulesBox').innerHTML = t.rules.map(r =>
+    '<div class="card"><div class="rule-title">' + r.title + '</div><div class="rule-text">' + r.text + '</div></div>').join('');
+  cardIdx = 0;
+  show('topic');
+}
+
+function renderCard() {
+  const t = DATA[curTopic], w = t.words[cardIdx];
+  document.getElementById('flash').innerHTML =
+    '<div class="en">' + w.en + '</div><div class="tr">[' + w.tr + ']</div>' +
+    '<div class="ru">' + w.ru + '</div>' +
+    '<div class="ex">' + w.ex_en + '<br>' + w.ex_ru + '</div>';
+  document.getElementById('cardCount').textContent = 'Слово ' + (cardIdx + 1) + ' из ' + t.words.length;
+}
+function moveCard(d) {
+  const n = DATA[curTopic].words.length;
+  cardIdx = (cardIdx + d + n) % n;
+  renderCard();
+}
+
+function startQuiz() {
+  const t = DATA[curTopic];
+  const qs = t.words.slice().sort(() => Math.random() - .5).slice(0, 10);
+  quiz = qs.map(w => {
+    const others = t.words.filter(x => x.en !== w.en).map(x => x.ru).sort(() => Math.random() - .5).slice(0, 3);
+    const opts = others.concat([w.ru]).sort(() => Math.random() - .5);
+    return { en: w.en, tr: w.tr, correct: w.ru, opts: opts };
+  });
+  qIdx = 0;
+  show('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quiz[qIdx];
+  document.getElementById('qbarFill').style.width = (qIdx / quiz.length * 100) + '%';
+  document.getElementById('quizBody').innerHTML =
+    '<div class="qword"><div class="en">' + q.en + '</div><div class="tr">[' + q.tr + ']</div>' +
+    '<div style="font-size:13px;color:#7b8698;margin:8px 0 16px">Выбери перевод (' + (qIdx+1) + '/' + quiz.length + ')</div></div>' +
+    q.opts.map((o, k) => '<button class="opt" onclick="answer(' + k + ', this)">' + o + '</button>').join('');
+}
+
+function answer(k, btn) {
+  window._quizOk = window._quizOk || [];
+  const q = quiz[qIdx];
+  const chosen = q.opts[k];
+  const buttons = document.querySelectorAll('#quizBody .opt');
+  buttons.forEach(b => b.disabled = true);
+  if (chosen === q.correct) { btn.classList.add('correct'); }
+  else {
+    btn.classList.add('wrong');
+    buttons.forEach(b => { if (b.textContent === q.correct) b.classList.add('correct'); });
+  }
+  window._quizOk[qIdx] = (chosen === q.correct);
+  setTimeout(() => {
+    qIdx++;
+    if (qIdx < quiz.length) renderQuestion(); else finishQuiz();
+  }, 900);
+}
+
+function finishQuiz() {
+  const t = DATA[curTopic];
+  const score = (window._quizOk || []).filter(Boolean).length;
+  window._quizOk = [];
+  show('result');
+  document.getElementById('resultBody').innerHTML =
+    '<div class="big">' + (score >= 9 ? '🏆' : score >= 7 ? '🎉' : '💪') + '</div>' +
+    '<h2>' + score + ' из 10</h2>' +
+    '<p>' + (score >= 9 ? 'Отлично! ' + t.char + ' тобой гордится!' : score >= 7 ? 'Хорошо! Повтори карточки и попробуй снова.' : 'Не сдавайся! Пройди карточки ещё раз и возвращайся.') + '</p>' +
+    '<button class="btn primary" onclick="startQuiz()">🔄 Пройти ещё раз</button>' +
+    '<button class="btn ghost" onclick="show(\'progress\')">📊 Мой прогресс</button>';
+  saveProgress(t.name, score);
+}
+
+function renderProgress() {
+  const p = store();
+  document.getElementById('barsBox').innerHTML = DATA.map(t => {
+    const v = p[t.name] ?? 0;
+    return '<div class="bar-row"><div class="lbl"><span>' + t.emoji + ' ' + t.name + '</span><span>' + (p[t.name] !== undefined ? 'лучший: ' + v + '/10' : 'тест не пройден') + '</span></div>' +
+      '<div class="bar"><div style="width:' + (v * 10) + '%;background:' + t.color + '"></div></div></div>';
+  }).join('');
+  const passed = DATA.filter(t => (p[t.name] ?? 0) >= 7).length;
+  document.getElementById('badgesBox').innerHTML =
+    '<div class="badge">' + (passed >= 1 ? '🥉' : '⚪') + '<small>1 тема</small></div>' +
+    '<div class="badge">' + (passed >= 2 ? '🥈' : '⚪') + '<small>2 темы</small></div>' +
+    '<div class="badge">' + (passed >= 3 ? '🏆' : '⚪') + '<small>Полиглот</small></div>';
+}
+function resetProgress() {
+  try { localStorage.removeItem(KEY); } catch(e) {}
+  renderProgress();
+}
+
+renderHome();
+</script>
+</body>
+</html>
